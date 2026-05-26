@@ -1,0 +1,63 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  title: string;
+  description: string;
+  year: number;
+  tags?: string[];
+  client?: string;
+  slug: string;
+}
+
+const { title, description, year, tags, client, slug } = Astro.props;
+
+const allWorks = await getCollection('works');
+const sorted = allWorks.sort((a, b) => b.data.order ?? 0 - a.data.order ?? 0);
+const currentIdx = sorted.findIndex((w) => w.slug === slug);
+const prev = currentIdx > 0 ? sorted[currentIdx - 1] : null;
+const next = currentIdx < sorted.length - 1 ? sorted[currentIdx + 1] : null;
+---
+
+<BaseLayout title={`${title} — Mridula Haridasan`} description={description}>
+  <div class="case-hero">
+    <a href="/works" class="case-back">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M8.5 2.5L4 7l4.5 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      All works
+    </a>
+
+    <h1 class="case-title">{title}</h1>
+
+    <div class="case-meta">
+      <span>{year}</span>
+      {client && <span>{client}</span>}
+      {tags?.map((tag) => <span>{tag}</span>)}
+    </div>
+  </div>
+
+  <div class="case-body">
+    <div class="case-content">
+      <slot />
+    </div>
+  </div>
+
+  {(prev || next) && (
+    <nav class="case-nav" aria-label="Case study navigation">
+      {prev && (
+        <a href={`/works/${prev.slug}`} class="case-nav-link prev">
+          <span class="case-nav-label">← Previous</span>
+          <span class="case-nav-title">{prev.data.title}</span>
+        </a>
+      )}
+      {next && (
+        <a href={`/works/${next.slug}`} class="case-nav-link next">
+          <span class="case-nav-label">Next →</span>
+          <span class="case-nav-title">{next.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )}
+</BaseLayout>

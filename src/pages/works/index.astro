@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const works = (await getCollection('works'))
+  .sort((a, b) => (b.data.order ?? 0) - (a.data.order ?? 0));
+---
+
+<BaseLayout
+  title="Works — Mridula Haridasan"
+  description="A selection of design work across product, systems, and experience design."
+>
+  <h1 style="font-family: var(--font-display); font-weight: 300; font-size: clamp(1.75rem, 5vw, 2.5rem); margin-bottom: 3rem; margin-top: 1rem;">
+    Selected Works
+  </h1>
+
+  <ul class="works-list">
+    {works.map((work) => (
+      <li class="work-item">
+        <span class="work-year">{work.data.year}</span>
+        <div class="work-body">
+          <a href={`/works/${work.slug}`}>
+            <h2 class="work-title">{work.data.title}</h2>
+          </a>
+          <p class="work-description">{work.data.description}</p>
+          {work.data.tags && (
+            <ul class="work-tags" aria-label="Tags">
+              {work.data.tags.map((tag) => (
+                <li class="work-tag">{tag}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
